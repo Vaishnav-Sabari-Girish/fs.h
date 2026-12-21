@@ -39,3 +39,9 @@ Then build and run the examples
 ./nob examples/link_file/link_file.c
 ./build/link_file nob.c build
 ```
+
+# In the Wild
+
+`fs.h` is being used in the following projects
+
+1. [Zephyr-Experiment](https://codeberg.org/Vaishnav-Sabari-Girish/Zephyr-Experiment)
