@@ -38,6 +38,9 @@ Then build and run the examples
 
 ./nob examples/link_file/link_file.c
 ./build/link_file nob.c build
+
+./nob examples/read_write/read_write.c
+./build/read_write test.txt
 ```
 
 # In the Wild
