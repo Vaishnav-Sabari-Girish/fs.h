@@ -1,4 +1,8 @@
+#define FS_IMPLEMENTATION
+#include "fs.h"
+
 #include <stdio.h>
+#include <string.h>
 #define NOB_IMPLEMENTATION
 #include "nob.h"
 
@@ -14,6 +18,15 @@ int main(int argc, char *argv[])
         return 1;
     }
     char *file = argv[1];
+
+    if (strcmp(file, "clean") == 0) {
+        if (fs_exists(BUILD_FOLDER) && !fs_remove_all(BUILD_FOLDER)) {
+            perror(BUILD_FOLDER);
+            return 1;
+        }
+        nob_log(NOB_INFO, "Removed %s", BUILD_FOLDER);
+        return 0;
+    }
 
     const char *base = nob_path_name(file);
 
