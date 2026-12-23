@@ -15,7 +15,7 @@ Copy-paste the `fs.h` file into your project. That's it.
 |---|---|
 | `fs_dir_entries`, `fs_foreach`, `fs_entries_free` | List a directory (`FS_SHALLOW`, `FS_DEPTH`, `FS_BREADTH`) |
 | `fs_exists`, `fs_is_dir` | Check a path |
-| `fs_symlink`, `fs_remove`, `fs_rmdir` | Create and delete |
+| `fs_mkdir`, `fs_touch`, `fs_symlink`, `fs_remove`, `fs_rmdir`, `fs_remove_all` | Create and delete |
 | `fs_build_path`, `fs_base_name`, `fs_dir_name`, `fs_absolute_path` | Work with paths |
 
 Returned strings are heap allocated: release them with `FS_FREE`. On failure, functions return `false` or `NULL` and set `errno`.
