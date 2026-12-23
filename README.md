@@ -20,7 +20,7 @@ Copy-paste the `fs.h` file into your project. That's it.
 
 Returned strings are heap allocated: release them with `FS_FREE`. On failure, functions return `false` or `NULL` and set `errno`.
 
-For examples, check out the [`examples/`](./examples/examples.md) folder.
+For examples, check out the [`examples/`](./examples/) folder.
 
 ## Run examples
 
