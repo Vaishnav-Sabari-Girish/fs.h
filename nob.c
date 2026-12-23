@@ -1,25 +1,98 @@
 #define FS_IMPLEMENTATION
-#include "fs.h"
+#include "fs.h"   // must come before any system header
 
-#include <stdio.h>
-#include <string.h>
+#define HELP_IMPLEMENTATION
+#include "help.h"
+
 #define NOB_IMPLEMENTATION
 #include "nob.h"
 
 #define BUILD_FOLDER "build/"
+#define EXAMPLES_FOLDER "examples/"
+
+static bool is_cpp_file(const char *path)
+{
+    return nob_sv_ends_with_cstr(nob_sv_from_cstr(path), ".cpp");
+}
+
+static bool is_c_file(const char *path)
+{
+    return nob_sv_ends_with_cstr(nob_sv_from_cstr(path), ".c");
+}
+
+static void register_help(void)
+{
+    Fs_Entries entries = {0};
+    if (fs_is_dir(EXAMPLES_FOLDER)) {
+        if (!fs_dir_entries(EXAMPLES_FOLDER, FS_SHALLOW, false, &entries)) {
+            perror(EXAMPLES_FOLDER);
+        }
+        fs_foreach(e, &entries) {
+            if (!e->is_dir) continue;
+
+            char *name = fs_base_name(e->path);
+            if (!name) continue;
+
+            help_add_command("Examples", name, nob_temp_sprintf("Build the example %s", name));
+            FS_FREE(name);
+        }
+        fs_entries_free(&entries);
+    }
+
+    help_add_command("Command", "clean", "Remove all the build artifacts");
+}
+
+// Compile every .c/.cpp file in examples/<name>/ into build/<name>
+static bool build_example(const char *name)
+{
+    const char *dir = nob_temp_sprintf(EXAMPLES_FOLDER "%s", name);
+    const char *out = nob_temp_sprintf(BUILD_FOLDER "%s", name);
+
+    Fs_Entries entries = {0};
+    if (!fs_dir_entries(dir, FS_SHALLOW, false, &entries)) {
+        perror(dir);
+        return false;
+    }
+
+    bool is_cpp = false;
+    size_t sources = 0;
+    fs_foreach(e, &entries) {
+        if (is_cpp_file(e->path)) is_cpp = true;
+        if (is_cpp_file(e->path) || is_c_file(e->path)) sources++;
+    }
+    if (sources == 0) {
+        nob_log(NOB_ERROR, "No .c or .cpp files in %s", dir);
+        fs_entries_free(&entries);
+        return false;
+    }
+
+    Nob_Cmd cmd = {0};
+    nob_cmd_append(&cmd, is_cpp ? "clang++" : "clang", "-Wall", "-Wextra", "-I.", "-o", out);
+    fs_foreach(e, &entries) {
+        if (is_cpp_file(e->path) || is_c_file(e->path)) nob_cmd_append(&cmd, e->path);
+    }
+
+    bool ok = nob_mkdir_if_not_exists(BUILD_FOLDER) && nob_cmd_run(&cmd);
+    fs_entries_free(&entries); // cmd pointed into entries, so free after compiling
+    return ok;
+}
 
 int main(int argc, char *argv[])
 {
     NOB_GO_REBUILD_URSELF(argc, argv);
+    register_help();
 
+    if (help_parse(argc, argv) != 0) return 1;
+
+    // Without this check argv[1] is NULL, which caused the segfault
     if (argc < 2) {
-        fprintf(stderr, "No file argument passed\n");
-        fprintf(stderr, "Please pass a file to compile\n");
+        help_print(argv[0], "Pass an example name, a command, or a file to compile");
         return 1;
     }
-    char *file = argv[1];
 
-    if (strcmp(file, "clean") == 0) {
+    const char *arg = argv[1];
+
+    if (help_was_called("clean")) {
         if (fs_exists(BUILD_FOLDER) && !fs_remove_all(BUILD_FOLDER)) {
             perror(BUILD_FOLDER);
             return 1;
@@ -28,30 +101,23 @@ int main(int argc, char *argv[])
         return 0;
     }
 
-    const char *base = nob_path_name(file);
+    // Only registered names count as "called", so this is an example
+    if (help_was_called(arg)) return build_example(arg) ? 0 : 1;
 
+    // Otherwise treat the argument as a source file
+    const char *base = nob_path_name(arg);
     Nob_String_View name = nob_sv_from_cstr(base);
-    bool is_cpp = false;
-
-    if (nob_sv_ends_with_cstr(name, ".cpp")) {
-        name.count -= 4;
-        is_cpp = true;
-    } else if (nob_sv_ends_with_cstr(name, ".c")) {
-        name.count -= 2;
+    if (is_cpp_file(base))    name.count -= 4;
+    else if (is_c_file(base)) name.count -= 2;
+    else {
+        nob_log(NOB_ERROR, "'%s' is not an example, command, or .c/.cpp file", arg);
+        return 1;
     }
 
     const char *out = nob_temp_sprintf(BUILD_FOLDER "%.*s", (int)name.count, name.data);
-
     if (!nob_mkdir_if_not_exists(BUILD_FOLDER)) return 1;
 
     Nob_Cmd cmd = {0};
-
-    if (is_cpp)
-        nob_cmd_append(&cmd, "clang++", "-Wall", "-Wextra", "-o", out, file);
-    else
-        nob_cmd_append(&cmd, "clang", "-Wall", "-Wextra", "-o", out, file);
-
-    if (!nob_cmd_run(&cmd)) return 1;
-
-    return 0;
+    nob_cmd_append(&cmd, is_cpp_file(arg) ? "clang++" : "clang", "-Wall", "-Wextra", "-I.", "-o", out, arg);
+    return nob_cmd_run(&cmd) ? 0 : 1;
 }

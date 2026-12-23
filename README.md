@@ -32,15 +32,11 @@ clang nob.c -o nob
 
 Then build and run the examples
 
+To see the list of examples, run `./nob --help` and then run one of the options
+
 ```bash
-./nob examples/find_files/find_files.c
-./build/find_files . nob.c
-
-./nob examples/link_file/link_file.c
-./build/link_file nob.c build
-
-./nob examples/read_write/read_write.c
-./build/read_write test.txt
+./nob find_files   # Compiles that example
+./build/find_files # Runs that example
 ```
 
 # In the Wild
