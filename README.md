@@ -45,3 +45,4 @@ To see the list of examples, run `./nob --help` and then run one of the options
 
 1. [Zephyr-Experiment](https://codeberg.org/Vaishnav-Sabari-Girish/Zephyr-Experiment)
 2. The [`nob.c`](./nob.c) of this project itself
+3. [`kozmos`](https://github.com/craftty-org/kozmos)
