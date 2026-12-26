@@ -6,7 +6,7 @@
 int main(void)
 {
     printf("Creating a file using fs_touch\n");
-    char *file_name = "random_file.txt";
+    const char *__null_terminated file_name = "random_file.txt";
 
     fs_touch(file_name);
 
@@ -17,7 +17,7 @@ int main(void)
     }
 
     printf("Create a directory\n");
-    char *dir_name = "random_dir_name";
+    const char *__null_terminated dir_name = "random_dir_name";
     fs_mkdir(dir_name);
     if (fs_exists(dir_name)) {
         printf("Directory %s created: ok\n", dir_name);

@@ -1,6 +1,6 @@
 /*
  * Create a symlink to a file inside a directory
- *   Run it as ./build/link_file <file> <directory>
+ *   Run it as ./build/link_files <file> <directory>
  */
 #define FS_IMPLEMENTATION
 #include "../../fs.h"
@@ -10,7 +10,7 @@
 int main(int argc, char *argv[])
 {
     if (argc < 3) {
-        fprintf(stderr, "Usage: %s <file> <directory>\n", argv[0]);
+        fprintf(stderr, "Usage: ./build/link_files <file> <directory>\n");
         return 1;
     }
     if (!fs_exists(argv[1]) || !fs_is_dir(argv[2])) {
@@ -21,7 +21,8 @@ int main(int argc, char *argv[])
     // An absolute target keeps the link valid wherever it lives
     char *target = fs_absolute_path(argv[1]);
     char *name   = fs_base_name(argv[1]);
-    char *link   = name ? fs_build_path(argv[2], name) : NULL;
+    FS_STRING link = NULL;                  // fs.h's type for an owned string
+    if (name) link = fs_build_path(argv[2], name);
 
     // Fails (and leaves things alone) if the link path already exists
     bool ok = target && link && fs_symlink(target, link);

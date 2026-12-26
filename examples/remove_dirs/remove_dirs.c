@@ -12,8 +12,9 @@ int main(void)
 {
     // Empty directory: fs_rmdir() is enough
     mkdir("empty_dir", 0755);
-    printf("Remove an empty directory: %s\n",
-           fs_rmdir("empty_dir") ? "ok" : "failed");
+    puts(fs_rmdir("empty_dir")
+             ? "Remove an empty directory: ok"
+             : "Remove an empty directory: failed");
 
     // A directory with a file and a symlink that points OUTSIDE of it
     mkdir("keep_dir", 0755);
@@ -27,12 +28,14 @@ int main(void)
     }
 
     // Deletes the whole tree. The symlink is deleted, not followed.
-    printf("Delete a non-empty directory: %s\n",
-           fs_remove_all("another_dir") ? "ok" : "failed");
+    puts(fs_remove_all("another_dir")
+             ? "Delete a non-empty directory: ok"
+             : "Delete a non-empty directory: failed");
 
-    printf("another_dir exists: %s\n", fs_exists("another_dir") ? "yes" : "no");
-    printf("keep_dir/precious.txt exists: %s\n",
-           fs_exists("keep_dir/precious.txt") ? "yes" : "no");
+    puts(fs_exists("another_dir") ? "another_dir exists: yes" : "another_dir exists: no");
+    puts(fs_exists("keep_dir/precious.txt")
+             ? "keep_dir/precious.txt exists: yes"
+             : "keep_dir/precious.txt exists: no");
 
     fs_remove_all("keep_dir");    // clean up after ourselves
     return 0;
