@@ -34,6 +34,9 @@ Then build and run the examples
 
 To see the list of examples, run `./nob --help` and then run one of the options
 
+> [!NOTE]
+> The project is compiled using the [`safe-c`](https://safe-c-project.github.io/) compiler for memory-safety. So if you want a memory-safe program install that compiler. If `safecc` is not installed on your system it'll fall back to using `clang`
+
 ```bash
 ./nob find_files   # Compiles that example
 ./build/find_files # Runs that example
