@@ -11,7 +11,7 @@
 int main(int argc, char *argv[])
 {
     if (argc < 2) {
-        fprintf(stderr, "Usage: %s <file>\n", argv[0]);
+        fprintf(stderr, "Usage: ./build/read_write <file>\n");
         return 1;
     }
     const char *path = argv[1];
@@ -40,10 +40,11 @@ int main(int argc, char *argv[])
     Fs_Lines lines = {0};
     if (!fs_read_lines(path, &lines)) {
         perror(path);
+        fs_lines_free(&lines);              // Safe C wants this on every path
         return 1;
     }
     for (size_t i = 0; i < lines.count; i++)
-        printf("%zu: %s\n", i + 1, lines.items[i]);
+        printf("%zu: %s\n", i + 1, fs_line(&lines, i));
 
     // DO NOT forget this: frees all the lines at once
     fs_lines_free(&lines);
